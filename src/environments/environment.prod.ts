@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://marketnocturnoapi2-0.onrender.com/api'
+  apiUrl: 'http://192.168.1.69:8000/api'
 };

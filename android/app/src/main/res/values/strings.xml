@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Market Nocturno</string>
+    <string name="title_activity_main">Market Nocturno</string>
+    <string name="package_name">com.marketnocturno.app</string>
+    <string name="custom_url_scheme">com.marketnocturno.app</string>
+</resources>

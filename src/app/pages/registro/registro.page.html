@@ -50,7 +50,18 @@
         </div>
       </div>
 
-      <button class="btn-registro" (click)="registrar()">→ Crear cuenta</button>
+      <!-- Términos y condiciones -->
+      <div class="terminos">
+        <input type="checkbox" id="terminos" [(ngModel)]="aceptaTerminos">
+        <label for="terminos">
+          He leído y acepto los
+          <a (click)="abrirAviso($event)">Términos y Condiciones y el Aviso de Privacidad</a>
+        </label>
+      </div>
+
+      <button class="btn-registro" (click)="registrar()" [disabled]="registrando">
+        → Crear cuenta
+      </button>
 
       <p class="login-link">
         ¿Ya tienes una cuenta? <a routerLink="/login">Inicia Sesión</a>
@@ -117,3 +128,35 @@
   </footer>
 
 </ion-content>
+
+<!-- Ventana de aviso (fuera del ion-content para que quede sobre el header) -->
+<div class="modal-overlay" *ngIf="mostrarAviso" (click)="mostrarAviso = false">
+  <div class="modal-aviso" (click)="$event.stopPropagation()">
+    <h3>Aviso de Privacidad y Términos de Uso</h3>
+
+    <div class="modal-texto">
+      <p><strong>Responsable:</strong> Market Nocturno Ags, con domicilio en Bosque Urbano, C.P. 20180, Aguascalientes, Ags. Contacto: marketnocturnoags&#64;gmail.com.</p>
+
+      <p><strong>Datos que recabamos:</strong> nombre, apellidos, teléfono, correo electrónico y los datos de tus pedidos.</p>
+
+      <p><strong>Finalidades necesarias:</strong> crear y administrar tu cuenta, procesar tus pedidos y comunicarnos contigo sobre ellos.</p>
+
+      <p><strong>Transferencia de datos:</strong> para completar un pedido, compartimos tu nombre y teléfono con el emprendedor al que le compras. También usamos un servicio de correo electrónico para enviarte notificaciones y códigos de verificación. No vendemos tus datos.</p>
+
+      <p><strong>Seguridad:</strong> tu contraseña se guarda protegida con hash y aplicamos medidas para resguardar tu información.</p>
+
+      <p><strong>Derechos ARCO:</strong> puedes acceder, rectificar, cancelar u oponerte al uso de tus datos enviando tu solicitud a marketnocturnoags&#64;gmail.com.</p>
+
+      <p><strong>Términos de uso:</strong> te comprometes a dar información verdadera, a no usar la plataforma con fines ilícitos y a respetar a los emprendedores y clientes.</p>
+
+      <p><strong>Cambios al aviso:</strong> si modificamos este aviso, lo publicaremos en la aplicación.</p>
+
+      <p><strong>Última actualización:</strong> 15 de Octubre de 2026.</p>
+    </div>
+
+    <div class="modal-botones">
+      <button class="btn-cancelar" (click)="mostrarAviso = false">Cerrar</button>
+      <button class="btn-aceptar" (click)="aceptarAviso()">Acepto</button>
+    </div>
+  </div>
+</div>

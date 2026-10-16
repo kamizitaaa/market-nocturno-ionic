@@ -32,6 +32,10 @@ export class RegistroPage {
   mostrarConfirm = false;
   registrando = false;
 
+  // Términos y condiciones
+  aceptaTerminos = false;
+  mostrarAviso = false;
+
   constructor(
     private router: Router,
     private authService: AuthService
@@ -47,8 +51,18 @@ export class RegistroPage {
     this.mostrarConfirm = !this.mostrarConfirm;
   }
 
+  abrirAviso(event: Event) {
+    event.preventDefault();
+    this.mostrarAviso = true;
+  }
+
+  aceptarAviso() {
+    this.aceptaTerminos = true;
+    this.mostrarAviso = false;
+  }
+
   registrar() {
-    if (!this.nombre || !this.telefono || !this.apellidoPaterno || !this.email || !this.password) {
+    if (!this.nombre || !this.telefono || !this.apellidoPaterno || !this.apellidoMaterno || !this.email || !this.password) {
       alert('Por favor completa todos los campos obligatorios');
       return;
     }
@@ -63,6 +77,11 @@ export class RegistroPage {
       return;
     }
 
+    if (!this.aceptaTerminos) {
+      alert('Debes aceptar los Términos y Condiciones y el Aviso de Privacidad');
+      return;
+    }
+
     this.registrando = true;
 
     this.authService.registro({
@@ -72,7 +91,8 @@ export class RegistroPage {
       telefono: this.telefono,
       email: this.email,
       password: this.password,
-      password_confirmation: this.confirmarPassword
+      password_confirmation: this.confirmarPassword,
+      acepta_terminos: this.aceptaTerminos
     } as any).subscribe({
       next: () => {
         this.registrando = false;
