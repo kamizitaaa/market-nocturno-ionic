@@ -52,7 +52,7 @@ export class AdminHeaderComponent implements OnInit {
   }
 
   async logout() {
-    await this.authService.removeToken();
+    await this.authService.cerrarSesion();
     this.router.navigate(['/login']);
   }
 }

@@ -3,12 +3,14 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { cartOutline, arrowBackOutline, storefrontOutline, addOutline, removeOutline } from 'ionicons/icons';
+import { cartOutline, arrowBackOutline, storefrontOutline, addOutline, removeOutline, logoFacebook } from 'ionicons/icons';
 import { HeaderComponent } from '../../shared/headers/public-header/header.component';
 import { EmprendimientoService } from '../../services/emprendimiento';
 import { ProductoService } from '../../services/producto';
 import { CarritoService } from '../../services/carrito';
 import { AuthService } from '../../services/auth';
+import { ShareService } from '../../services/share';
+import { AnalyticsService } from '../../services/analytics';
 import { Emprendimiento } from '../../models/emprendimiento.model';
 import { Producto } from '../../models/producto.model';
 
@@ -36,9 +38,11 @@ export class EmprendimientoDetallePage implements OnInit {
     private emprendimientoService: EmprendimientoService,
     private productoService: ProductoService,
     private carritoService: CarritoService,
-    private authService: AuthService
+    private authService: AuthService,
+    private shareService: ShareService,
+    private analytics: AnalyticsService
   ) {
-    addIcons({ cartOutline, arrowBackOutline, storefrontOutline, addOutline, removeOutline });
+    addIcons({ cartOutline, arrowBackOutline, storefrontOutline, addOutline, removeOutline, logoFacebook });
   }
 
   async ngOnInit() {
@@ -53,6 +57,9 @@ export class EmprendimientoDetallePage implements OnInit {
     this.emprendimientoService.getById(id).subscribe({
       next: (data) => {
         this.emprendimiento = data;
+
+        // Which emprendimientos get more interest
+        this.analytics.logEvent('ver_emprendimiento', { item_id: data.id, item_name: data.nombre });
       },
       error: () => {
         this.emprendimiento = null;
@@ -99,6 +106,12 @@ export class EmprendimientoDetallePage implements OnInit {
         alert('No se pudo agregar el producto, intenta de nuevo');
       }
     });
+  }
+
+  compartir() {
+    if (this.emprendimiento) {
+      this.shareService.shareEmprendimiento(this.emprendimiento);
+    }
   }
 
   irALogin() {

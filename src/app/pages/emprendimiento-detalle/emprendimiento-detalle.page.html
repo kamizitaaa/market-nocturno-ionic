@@ -21,6 +21,11 @@
         <p class="emp-precio" *ngIf="emprendimiento.precio_desde">
           Desde ${{ emprendimiento.precio_desde }} hasta ${{ emprendimiento.precio_hasta }}
         </p>
+
+        <button class="btn-compartir" (click)="compartir()">
+          <ion-icon name="logo-facebook"></ion-icon>
+          Compartir en Facebook
+        </button>
       </div>
     </div>
 

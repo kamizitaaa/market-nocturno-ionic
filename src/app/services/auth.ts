@@ -1,12 +1,15 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, from } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
 import { Preferences } from '@capacitor/preferences';
 import { Usuario } from '../models/usuario.model';
 import { environment } from '../../environments/environment';
+import { TokenStorage } from './token-storage';
+import { AnalyticsService } from './analytics';
+import { PushService } from './push';
 
-const TOKEN_KEY = 'auth_token';
 const ROL_KEY = 'rol';
+const NOMBRE_KEY = 'nombre';
 
 @Injectable({
   providedIn: 'root'
@@ -14,7 +17,12 @@ const ROL_KEY = 'rol';
 export class AuthService {
   private apiUrl = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private tokens: TokenStorage,
+    private analytics: AnalyticsService,
+    private push: PushService
+  ) {}
 
   getCaptcha(): Observable<any> {
     return this.http.get(`${this.apiUrl}/captcha`);
@@ -42,17 +50,35 @@ export class AuthService {
   }
 
   async getToken(): Promise<string | null> {
-    const { value } = await Preferences.get({ key: TOKEN_KEY });
-    return value;
+    return this.tokens.get();
   }
 
+  // Called right after a successful login (with or without MFA)
   async setToken(token: string): Promise<void> {
-    await Preferences.set({ key: TOKEN_KEY, value: token });
+    await this.tokens.set(token);
+
+    this.analytics.logEvent('login', { method: 'password' });
+    this.push.register();
   }
 
+  // Removes the session data from this device
   async removeToken(): Promise<void> {
-    await Preferences.remove({ key: TOKEN_KEY });
+    await this.tokens.clear();
     await Preferences.remove({ key: ROL_KEY });
+    await Preferences.remove({ key: NOMBRE_KEY });
+  }
+
+  // Full logout: removes the push token, closes the session in the server and clears the device
+  async cerrarSesion(): Promise<void> {
+    await this.push.unregister();
+
+    try {
+      await firstValueFrom(this.logout());
+    } catch {
+      // The token may be expired already. The session is cleared anyway.
+    }
+
+    await this.removeToken();
   }
 
   async isAuthenticated(): Promise<boolean> {
@@ -83,9 +109,9 @@ olvideContrasena(email: string): Observable<any> {
   return this.http.post(`${this.apiUrl}/olvide-contrasena`, { email });
 }
 
-restablecerContrasena(userId: number, codigo: string, password: string, passwordConfirmation: string): Observable<any> {
+restablecerContrasena(email: string, codigo: string, password: string, passwordConfirmation: string): Observable<any> {
   return this.http.post(`${this.apiUrl}/restablecer-contrasena`, {
-    user_id: userId,
+    email,
     codigo,
     password,
     password_confirmation: passwordConfirmation

@@ -27,7 +27,6 @@ export class OlvideContrasenaPage {
   enviandoCorreo = false;
 
   // Paso 2: código + nueva contraseña
-  userId: number | null = null;
   codigo = '';
   password = '';
   confirmarPassword = '';
@@ -57,9 +56,9 @@ export class OlvideContrasenaPage {
     this.enviandoCorreo = true;
 
     this.authService.olvideContrasena(this.email).subscribe({
-      next: (res) => {
+      next: () => {
+        // The server answers the same whether the email exists or not
         this.enviandoCorreo = false;
-        this.userId = res.user_id ?? null;
         this.paso = 2;
       },
       error: () => {
@@ -87,15 +86,9 @@ export class OlvideContrasenaPage {
       return;
     }
 
-    if (!this.userId) {
-      this.error = 'Ocurrió un error, solicita el código de nuevo';
-      this.paso = 1;
-      return;
-    }
-
     this.restableciendo = true;
 
-    this.authService.restablecerContrasena(this.userId, this.codigo, this.password, this.confirmarPassword).subscribe({
+    this.authService.restablecerContrasena(this.email, this.codigo, this.password, this.confirmarPassword).subscribe({
       next: () => {
         this.restableciendo = false;
         alert('Tu contraseña fue actualizada correctamente');

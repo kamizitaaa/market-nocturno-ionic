@@ -11,6 +11,8 @@ import { HeaderComponent } from '../../shared/headers/public-header/header.compo
 import { EmprendimientoService } from '../../services/emprendimiento';
 import { CategoriaService } from '../../services/categoria';
 import { ProductoService } from '../../services/producto';
+import { AnalyticsService } from '../../services/analytics';
+import { prepareImage } from '../../utils/image';
 import { Emprendimiento } from '../../models/emprendimiento.model';
 import { Producto } from '../../models/producto.model';
 
@@ -57,7 +59,8 @@ export class MiEmprendimientoPage implements OnInit {
   constructor(
     private emprendimientoService: EmprendimientoService,
     private categoriaService: CategoriaService,
-    private productoService: ProductoService
+    private productoService: ProductoService,
+    private analytics: AnalyticsService
   ) {
     addIcons({
       storefrontOutline, saveOutline, addCircleOutline,
@@ -116,6 +119,7 @@ export class MiEmprendimientoPage implements OnInit {
       this.emprendimientoService.update(this.emprendimiento.id, this.form as any).subscribe({
         next: () => {
           this.guardando = false;
+          this.analytics.logEvent('emprendimiento_guardado', { accion: 'editar' });
           alert('Emprendimiento actualizado correctamente');
           this.cargarMiEmprendimiento();
         },
@@ -128,6 +132,7 @@ export class MiEmprendimientoPage implements OnInit {
       this.emprendimientoService.create(this.form as any).subscribe({
         next: () => {
           this.guardando = false;
+          this.analytics.logEvent('emprendimiento_guardado', { accion: 'crear' });
           alert('Emprendimiento creado correctamente');
           this.cargarMiEmprendimiento();
         },
@@ -139,11 +144,17 @@ export class MiEmprendimientoPage implements OnInit {
     }
   }
 
-  onArchivoSeleccionado(event: Event) {
+  async onArchivoSeleccionado(event: Event) {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0) {
-      this.archivoSeleccionado = input.files[0];
+      // Phone photos can be bigger than 2 MB: resize them first
+      this.archivoSeleccionado = await prepareImage(input.files[0]);
     }
+  }
+
+  // Shows the message sent by the server (for example "the image must not be larger than 2 MB")
+  private mensajeImagen(err: any, porDefecto: string): string {
+    return err?.error?.errors?.imagen?.[0] || porDefecto;
   }
 
   subirImagen() {
@@ -157,12 +168,13 @@ export class MiEmprendimientoPage implements OnInit {
       next: () => {
         this.subiendoImagen = false;
         this.archivoSeleccionado = null;
+        this.analytics.logEvent('foto_subida', { tipo: 'emprendimiento' });
         alert('Imagen actualizada correctamente');
         this.cargarMiEmprendimiento();
       },
-      error: () => {
+      error: (err) => {
         this.subiendoImagen = false;
-        alert('No se pudo subir la imagen');
+        alert(this.mensajeImagen(err, 'No se pudo subir la imagen'));
       }
     });
   }
@@ -252,10 +264,10 @@ export class MiEmprendimientoPage implements OnInit {
     });
   }
 
-  onArchivoProductoSeleccionado(event: Event) {
+  async onArchivoProductoSeleccionado(event: Event) {
   const input = event.target as HTMLInputElement;
   if (input.files && input.files.length > 0) {
-    this.archivoProductoSeleccionado = input.files[0];
+    this.archivoProductoSeleccionado = await prepareImage(input.files[0]);
   }
 }
 
@@ -270,11 +282,12 @@ subirImagenProducto(producto: Producto) {
     next: () => {
       this.subiendoImagenProducto = null;
       this.archivoProductoSeleccionado = null;
+      this.analytics.logEvent('foto_subida', { tipo: 'producto' });
       this.cargarProductos();
     },
-    error: () => {
+    error: (err) => {
       this.subiendoImagenProducto = null;
-      alert('No se pudo subir la imagen del producto');
+      alert(this.mensajeImagen(err, 'No se pudo subir la imagen del producto'));
     }
   });
   }

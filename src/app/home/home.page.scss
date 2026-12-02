@@ -358,3 +358,23 @@ footer {
     font-size: 21px;
   }
 }
+
+// Share on Facebook
+.btn-compartir {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 10px 20px;
+  background-color: #1877f2;
+  color: #fff;
+  font-weight: bold;
+  font-size: 14px;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+
+  &:active {
+    opacity: 0.85;
+  }
+}

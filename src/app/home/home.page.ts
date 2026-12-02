@@ -6,9 +6,10 @@ import {
   IonButtons, IonIcon
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { personOutline } from 'ionicons/icons';
+import { personOutline, logoFacebook } from 'ionicons/icons';
 import { HeaderComponent } from '../shared/headers/public-header/header.component';
 import { HomeService, HomeSlide } from '../services/home';
+import { ShareService } from '../services/share';
 
 @Component({
   selector: 'app-home',
@@ -36,8 +37,8 @@ export class HomePage implements OnInit, OnDestroy {
   // Debe coincidir con los breakpoints de home.page.scss (.carousel-slide min-width)
   slidesToShow = 4;
 
-  constructor(private homeService: HomeService) {
-    addIcons({ personOutline });
+  constructor(private homeService: HomeService, private shareService: ShareService) {
+    addIcons({ personOutline, logoFacebook });
   }
 
   @HostListener('window:resize')
@@ -122,5 +123,9 @@ export class HomePage implements OnInit, OnDestroy {
         setTimeout(() => this.isTransitioning = false, 50);
       }, 500);
     }
+  }
+
+  compartir() {
+    this.shareService.shareMarket();
   }
 }

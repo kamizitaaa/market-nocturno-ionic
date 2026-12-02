@@ -100,7 +100,7 @@ export class HeaderComponent implements OnInit {
   }
 
   async cerrarSesion() {
-    await this.authService.removeToken();
+    await this.authService.cerrarSesion();
     this.isLoggedIn = false;
     this.nombreUsuario = '';
     this.rolUsuario = '';

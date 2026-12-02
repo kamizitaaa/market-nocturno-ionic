@@ -7,6 +7,7 @@ import { addIcons } from 'ionicons';
 import { eyeOutline, eyeOffOutline } from 'ionicons/icons';
 import { HeaderComponent } from '../../shared/headers/public-header/header.component';
 import { AuthService } from '../../services/auth';
+import { AnalyticsService } from '../../services/analytics';
 
 @Component({
   selector: 'app-registro',
@@ -38,7 +39,8 @@ export class RegistroPage {
 
   constructor(
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private analytics: AnalyticsService
   ) {
     addIcons({ eyeOutline, eyeOffOutline });
   }
@@ -96,6 +98,7 @@ export class RegistroPage {
     } as any).subscribe({
       next: () => {
         this.registrando = false;
+        this.analytics.logEvent('sign_up', { method: 'email' });
         alert('Cuenta creada exitosamente');
         this.router.navigate(['/login']);
       },
