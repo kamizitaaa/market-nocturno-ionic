@@ -5,13 +5,14 @@ import { IonContent, IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   storefrontOutline, saveOutline, addCircleOutline,
-  fastFoodOutline, createOutline, trashOutline, closeOutline
+  fastFoodOutline, createOutline, trashOutline, closeOutline, cameraOutline
 } from 'ionicons/icons';
 import { HeaderComponent } from '../../shared/headers/public-header/header.component';
 import { EmprendimientoService } from '../../services/emprendimiento';
 import { CategoriaService } from '../../services/categoria';
 import { ProductoService } from '../../services/producto';
 import { AnalyticsService } from '../../services/analytics';
+import { CameraService } from '../../services/camera';
 import { prepareImage } from '../../utils/image';
 import { Emprendimiento } from '../../models/emprendimiento.model';
 import { Producto } from '../../models/producto.model';
@@ -60,11 +61,12 @@ export class MiEmprendimientoPage implements OnInit {
     private emprendimientoService: EmprendimientoService,
     private categoriaService: CategoriaService,
     private productoService: ProductoService,
-    private analytics: AnalyticsService
+    private analytics: AnalyticsService,
+    public camera: CameraService
   ) {
     addIcons({
       storefrontOutline, saveOutline, addCircleOutline,
-      fastFoodOutline, createOutline, trashOutline, closeOutline
+      fastFoodOutline, createOutline, trashOutline, closeOutline, cameraOutline
     });
   }
 
@@ -149,6 +151,37 @@ export class MiEmprendimientoPage implements OnInit {
     if (input.files && input.files.length > 0) {
       // Phone photos can be bigger than 2 MB: resize them first
       this.archivoSeleccionado = await prepareImage(input.files[0]);
+    }
+  }
+
+  // Phone feature: take the business photo with the camera
+  async tomarFotoNegocio() {
+    const foto = await this.abrirCamara();
+    if (foto) {
+      this.archivoSeleccionado = foto;
+      this.subirImagen();
+    }
+  }
+
+  // Phone feature: take the product photo with the camera
+  async tomarFotoProducto(producto: Producto) {
+    const foto = await this.abrirCamara();
+    if (foto) {
+      this.archivoProductoSeleccionado = foto;
+      this.subirImagenProducto(producto);
+    }
+  }
+
+  private async abrirCamara(): Promise<File | null> {
+    try {
+      const foto = await this.camera.takePhoto();
+      if (foto) {
+        this.analytics.logEvent('camara_usada', {});
+      }
+      return foto;
+    } catch {
+      alert('Para tomar fotos, permite el acceso a la cámara en los permisos de la aplicación.');
+      return null;
     }
   }
 

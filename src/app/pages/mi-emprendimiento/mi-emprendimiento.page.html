@@ -22,6 +22,14 @@
         <div class="form-group" *ngIf="tieneEmprendimiento">
           <label>Imagen del negocio</label>
           <img *ngIf="emprendimiento?.imagen" [src]="emprendimiento?.imagen" class="preview-imagen">
+          <button
+            *ngIf="camera.isAvailable"
+            type="button"
+            class="btn-subir-imagen"
+            (click)="tomarFotoNegocio()"
+            [disabled]="subiendoImagen">
+            <ion-icon name="camera-outline"></ion-icon> Tomar foto
+          </button>
           <input type="file" accept="image/*" (change)="onArchivoSeleccionado($event)">
           <button
             type="button"
@@ -109,6 +117,14 @@
               <span class="producto-precio">${{ producto.precio }}</span>
 
               <div class="producto-imagen-uploader">
+                <button
+                  *ngIf="camera.isAvailable"
+                  type="button"
+                  class="btn-subir-imagen-producto"
+                  (click)="tomarFotoProducto(producto)"
+                  [disabled]="subiendoImagenProducto === producto.id">
+                  <ion-icon name="camera-outline"></ion-icon> Tomar foto
+                </button>
                 <input type="file" accept="image/*" (change)="onArchivoProductoSeleccionado($event)">
                 <button
                   type="button"
